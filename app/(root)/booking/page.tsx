@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { differenceInCalendarDays, format } from "date-fns";
@@ -11,7 +11,7 @@ import { Booking, Vehicle } from "@/types";
 import toast from "react-hot-toast";
 import Link from "next/link";
 
-export default function BookingPage() {
+function BookingPageContent() {
   const params = useSearchParams();
   const router = useRouter();
   const { user, isLoaded } = useUser();
@@ -164,5 +164,13 @@ export default function BookingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BookingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-primary-blue border-t-transparent rounded-full" /></div>}>
+      <BookingPageContent />
+    </Suspense>
   );
 }

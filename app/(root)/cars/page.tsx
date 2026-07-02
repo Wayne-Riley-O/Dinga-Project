@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { vehicles } from "@/data/vehicles";
@@ -8,7 +8,7 @@ import { FilterState } from "@/types";
 import VehicleCard from "@/components/cars/VehicleCard";
 import CarFilters from "@/components/cars/CarFilters";
 
-export default function CarsPage() {
+function CarsPageContent() {
   const params = useSearchParams();
   const [filters, setFilters] = useState<Partial<FilterState>>({
     search: params.get("search") || "",
@@ -76,5 +76,13 @@ export default function CarsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CarsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-primary-blue border-t-transparent rounded-full" /></div>}>
+      <CarsPageContent />
+    </Suspense>
   );
 }

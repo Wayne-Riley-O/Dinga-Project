@@ -8,10 +8,13 @@ import { Star, MapPin, Shield, Fuel, Users, Gauge, Settings, CheckCircle } from 
 import { formatKsh } from "@/lib/utils";
 import type { Metadata } from "next";
 
-interface Props { params: { id: string } }
+interface Props {
+  params: Promise<{ id: string }>;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const v = getVehicleById(params.id);
+  const { id } = await params;
+  const v = getVehicleById(id);
   if (!v) return { title: "Vehicle Not Found" };
   return {
     title: `${v.brand} ${v.model} ${v.year} – ${formatKsh(v.pricePerDay)}/day`,
@@ -19,8 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function VehicleDetailPage({ params }: Props) {
-  const vehicle = getVehicleById(params.id);
+export default async function VehicleDetailPage({ params }: Props) {
+  const { id } = await params;
+  const vehicle = getVehicleById(id);
   if (!vehicle) notFound();
 
   const similar = getSimilarVehicles(vehicle, 4);
