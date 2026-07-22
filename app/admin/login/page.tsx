@@ -1,14 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 
-export default async function AdminLoginPage() {
-  const { userId } = await auth();
-
-  if (userId) {
-    redirect("/admin/dashboard");
-  }
-
+export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-slate-950 px-6 py-16 text-white">
       <div className="mx-auto flex max-w-6xl flex-col items-center rounded-[32px] border border-slate-800 bg-slate-900/90 p-8 shadow-2xl shadow-slate-950/60 sm:p-12">
