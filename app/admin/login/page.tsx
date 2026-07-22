@@ -1,5 +1,5 @@
-import { SignIn } from "@clerk/nextjs";
 import Link from "next/link";
+import AdminAuthTabs from "@/components/admin/AdminAuthTabs";
 
 export default function AdminLoginPage() {
   return (
@@ -14,23 +14,7 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="w-full rounded-[24px] border border-slate-200 bg-slate-50 p-6 shadow-sm md:w-[560px]">
-          <SignIn
-            routing="path"
-            path="/admin/login"
-            signUpUrl="/admin/login"
-            forceRedirectUrl="/admin/dashboard"
-            appearance={{
-              elements: {
-                card: "shadow-none border-0 bg-white",
-                formButtonPrimary: "bg-primary-blue hover:bg-primary-blue/90 text-white",
-                footerActionLink: "text-primary-blue hover:text-primary-blue/80",
-              },
-            }}
-          />
-        </div>
-
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-sm text-slate-600 hover:text-slate-800">Back to site</Link>
+              <AdminAuthTabs redirect="/admin/dashboard" />
         </div>
       </div>
     </div>
