@@ -3,6 +3,7 @@ import { SignIn } from "@clerk/nextjs";
 export default function SignInPage() {
   return (
     <SignIn
+      forceRedirectUrl="/dashboard"
       appearance={{
         elements: {
           card: "shadow-xl rounded-2xl border border-gray-100",
