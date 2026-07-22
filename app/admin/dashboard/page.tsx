@@ -1,4 +1,4 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, clerkClient } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
@@ -94,6 +94,38 @@ export default async function AdminDashboardPage() {
   // fallback to email allowlist
   if (!isAdmin && primaryEmail) {
     isAdmin = adminEmails.includes(primaryEmail.toLowerCase());
+  }
+
+  // If there are no admins yet, automatically promote the first user who reaches this page.
+  // This lets the first registered account become the admin without manual Clerk updates.
+  if (!isAdmin) {
+    try {
+      const client = await clerkClient();
+      const users = await client.users.getUserList({ limit: 100 });
+      const userArray: any[] = Array.isArray(users) ? users : users?.data ?? [];
+      const anyAdmin = userArray.some((u: any) => {
+        const pm = u.publicMetadata ?? {};
+        const roles = pm?.roles ?? pm?.role ?? [];
+        if (Array.isArray(roles)) return roles.includes("admin");
+        if (typeof roles === "string") return roles === "admin";
+        return false;
+      });
+
+      if (!anyAdmin && user && userId) {
+        // assign admin role to current user
+        const updated = await client.users.updateUser(userId, {
+          publicMetadata: { ...(user as any)?.publicMetadata ?? {}, roles: ["admin"] },
+        });
+
+        const updatedRoles = (updated?.publicMetadata?.roles ?? updated?.publicMetadata?.role) ?? [];
+        if (Array.isArray(updatedRoles) ? updatedRoles.includes("admin") : updatedRoles === "admin") {
+          isAdmin = true;
+        }
+      }
+    } catch (err) {
+      // ignore errors and fall back to existing checks
+      console.error("Error checking/assigning admin role:", err);
+    }
   }
 
   if (!isAdmin) {
