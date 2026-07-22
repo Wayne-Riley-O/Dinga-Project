@@ -66,6 +66,7 @@ export default function Navbar() {
           {!isSignedIn ? (
             <>
               <Link href="/sign-in" className={`text-sm font-semibold transition-colors hover:text-primary-blue ${scrolled || !isHome ? "text-black-100" : "text-white/90"}`}>Sign In</Link>
+              <Link href="/admin/login" className={`text-sm font-semibold transition-colors hover:text-primary-blue ${scrolled || !isHome ? "text-black-100" : "text-white/90"}`}>Admin</Link>
               <Link href="/sign-up" className="bg-primary-blue text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-blue/90 transition-colors">Get Started</Link>
             </>
           ) : (
@@ -104,6 +105,7 @@ export default function Navbar() {
               {!isSignedIn ? (
                 <>
                   <Link href="/sign-in" className="text-black-100 font-semibold text-sm" onClick={() => setOpen(false)}>Sign In</Link>
+                  <Link href="/admin/login" className="text-black-100 font-semibold text-sm" onClick={() => setOpen(false)}>Admin</Link>
                   <Link href="/sign-up" className="bg-primary-blue text-white text-sm font-semibold px-5 py-2.5 rounded-full text-center" onClick={() => setOpen(false)}>Get Started</Link>
                 </>
               ) : (
