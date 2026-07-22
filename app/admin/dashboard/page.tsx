@@ -6,7 +6,7 @@ import { CalendarDays, Car, Clock3, DollarSign, TrendingUp, Users } from "lucide
 import { vehicles } from "@/data/vehicles";
 import type { Booking } from "@/types";
 
-const adminEmails = (process.env.ADMIN_EMAILS || process.env.NEXT_PUBLIC_ADMIN_EMAILS || "admin@dingacarrentals.co.ke")
+const adminEmails = (process.env.ADMIN_EMAILS || process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
   .split(",")
   .map((email) => email.trim().toLowerCase())
   .filter(Boolean);
@@ -80,7 +80,21 @@ export default async function AdminDashboardPage() {
   const user = await currentUser();
   const primaryEmail = user?.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? "";
 
-  const isAdmin = primaryEmail && adminEmails.includes(primaryEmail.toLowerCase());
+  // Role-based check: prefer Clerk publicMetadata.roles. Fallback to ADMIN_EMAILS env var.
+  const publicMetadata: any = (user as any)?.publicMetadata ?? {};
+  const userRoles = publicMetadata?.roles ?? publicMetadata?.role ?? [];
+  let isAdmin = false;
+
+  if (Array.isArray(userRoles)) {
+    isAdmin = userRoles.includes("admin");
+  } else if (typeof userRoles === "string") {
+    isAdmin = userRoles === "admin";
+  }
+
+  // fallback to email allowlist
+  if (!isAdmin && primaryEmail) {
+    isAdmin = adminEmails.includes(primaryEmail.toLowerCase());
+  }
 
   if (!isAdmin) {
     return (
