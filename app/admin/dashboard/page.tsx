@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CalendarDays, Car, Clock3, DollarSign, TrendingUp, Users } from "lucide-react";
 import { vehicles } from "@/data/vehicles";
 import type { Booking } from "@/types";
-import BookingManager from "./BookingManager.tsx";
+import BookingManager from "./BookingManager";
 
 const adminEmails = (process.env.ADMIN_EMAILS || process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
   .split(",")
