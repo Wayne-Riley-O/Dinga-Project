@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarDays, Car, Clock3, DollarSign, TrendingUp, Users } from "lucide-react";
 import { vehicles } from "@/data/vehicles";
 import type { Booking } from "@/types";
+import BookingManager from "./BookingManager.tsx";
 
 const adminEmails = (process.env.ADMIN_EMAILS || process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
   .split(",")
@@ -80,7 +81,6 @@ export default async function AdminDashboardPage() {
   const user = await currentUser();
   const primaryEmail = user?.emailAddresses.find((address) => address.id === user.primaryEmailAddressId)?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? "";
 
-  // Role-based check: prefer Clerk publicMetadata.roles. Fallback to ADMIN_EMAILS env var.
   const publicMetadata: any = (user as any)?.publicMetadata ?? {};
   const userRoles = publicMetadata?.roles ?? publicMetadata?.role ?? [];
   let isAdmin = false;
@@ -91,13 +91,10 @@ export default async function AdminDashboardPage() {
     isAdmin = userRoles === "admin";
   }
 
-  // fallback to email allowlist
   if (!isAdmin && primaryEmail) {
     isAdmin = adminEmails.includes(primaryEmail.toLowerCase());
   }
 
-  // If there are no admins yet, automatically promote the first user who reaches this page.
-  // This lets the first registered account become the admin without manual Clerk updates.
   if (!isAdmin) {
     try {
       const client = await clerkClient();
@@ -112,7 +109,6 @@ export default async function AdminDashboardPage() {
       });
 
       if (!anyAdmin && user && userId) {
-        // assign admin role to current user
         const updated = await client.users.updateUser(userId, {
           publicMetadata: { ...(user as any)?.publicMetadata ?? {}, roles: ["admin"] },
         });
@@ -123,7 +119,6 @@ export default async function AdminDashboardPage() {
         }
       }
     } catch (err) {
-      // ignore errors and fall back to existing checks
       console.error("Error checking/assigning admin role:", err);
     }
   }
@@ -181,12 +176,12 @@ export default async function AdminDashboardPage() {
         </header>
 
         <section className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {[
+          {[ ...[
             { label: "Active bookings", value: activeBookings.length, icon: CalendarDays, tone: "bg-cyan-500/15 text-cyan-300" },
             { label: "Completed rentals", value: completedBookings.length, icon: Clock3, tone: "bg-emerald-500/15 text-emerald-300" },
             { label: "Revenue tracked", value: `KSh ${totalRevenue.toLocaleString()}`, icon: DollarSign, tone: "bg-amber-500/15 text-amber-300" },
             { label: "Fleet availability", value: `${availableVehicles}/${fleetSize}`, icon: Car, tone: "bg-violet-500/15 text-violet-300" },
-          ].map((stat) => (
+          ] ].map((stat) => (
             <div key={stat.label} className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50">
               <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-2xl ${stat.tone}`}>
                 <stat.icon className="h-5 w-5" />
@@ -208,27 +203,7 @@ export default async function AdminDashboardPage() {
             </div>
 
             <div className="space-y-4">
-              {enrichedBookings.map((booking) => (
-                <div key={booking.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-cyan-300">{booking.id}</p>
-                      <h3 className="mt-1 text-lg font-semibold text-white">{booking.vehicleName}</h3>
-                      <p className="mt-1 text-sm text-slate-400">
-                        {booking.pickupLocation} → {booking.returnLocation}
-                      </p>
-                    </div>
-                    <div className="text-left md:text-right">
-                      <p className="text-sm font-semibold text-white">{booking.pickupDate} to {booking.returnDate}</p>
-                      <p className="text-sm text-slate-400">{booking.totalDays} days • KSh {booking.totalPrice.toLocaleString()}</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between text-sm">
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{booking.status}</span>
-                    <span className="text-slate-500">Created {booking.createdAt}</span>
-                  </div>
-                </div>
-              ))}
+              <BookingManager initial={enrichedBookings} />
             </div>
           </div>
 
