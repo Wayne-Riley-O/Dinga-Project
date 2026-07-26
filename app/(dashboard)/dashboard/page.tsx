@@ -86,6 +86,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 pt-24 pb-16">
+       <div className="min-h-screen bg-gray-50 pt-8 pb-16">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-16">
         <div className="mb-10">
           <h1 className="text-3xl font-extrabold text-black-100">
