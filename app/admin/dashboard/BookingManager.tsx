@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Edit, Save, XCircle } from "lucide-react";
 import type { Booking } from "@/types";
 
 export default function BookingManager({ initial }: { initial: Booking[] }) {
   const [bookings, setBookings] = useState<Booking[]>(initial);
+
+  useEffect(() => {
+    setBookings(initial);
+  }, [initial]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Booking>>({});
 

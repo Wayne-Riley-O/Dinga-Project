@@ -5,6 +5,11 @@ import { format } from "date-fns";
 const BOOKINGS_KEY = "dinga_bookings";
 const REVIEWS_KEY = "dinga_reviews";
 
+const notifyDataChanged = () => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("dinga-data-changed"));
+};
+
 export const getBookings = (): Booking[] => {
   if (typeof window === "undefined") return [];
   try {
@@ -16,6 +21,7 @@ export const getBookings = (): Booking[] => {
 
 export const saveBookings = (bookings: Booking[]) => {
   localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
+  notifyDataChanged();
 };
 
 export const createBooking = (data: {
@@ -127,6 +133,7 @@ export const addReview = (review: Omit<Review, "id" | "createdAt">): Review => {
     all.push(newReview);
   }
   localStorage.setItem(REVIEWS_KEY, JSON.stringify(all));
+  notifyDataChanged();
   return newReview;
 };
 
@@ -135,5 +142,6 @@ export const deleteReview = (reviewId: string, userId: string): boolean => {
   const filtered = all.filter((r) => !(r.id === reviewId && r.userId === userId));
   if (filtered.length === all.length) return false;
   localStorage.setItem(REVIEWS_KEY, JSON.stringify(filtered));
+  notifyDataChanged();
   return true;
 };
