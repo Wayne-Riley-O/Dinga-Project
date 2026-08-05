@@ -71,6 +71,30 @@ export const cancelBooking = (bookingId: string, userId: string): boolean => {
   return true;
 };
 
+export const updateBooking = (bookingId: string, updates: Partial<Booking>): Booking | null => {
+  const all = getBookings();
+  const idx = all.findIndex((booking) => booking.id === bookingId);
+  if (idx === -1) return null;
+
+  const current = all[idx];
+  const updatedBooking = {
+    ...current,
+    ...updates,
+  } as Booking;
+
+  if (updates.pickupDate || updates.returnDate) {
+    const pickup = new Date(updatedBooking.pickupDate);
+    const returnDate = new Date(updatedBooking.returnDate);
+    const totalDays = Math.max(1, Math.ceil((returnDate.getTime() - pickup.getTime()) / (1000 * 60 * 60 * 24)));
+    updatedBooking.totalDays = totalDays;
+    updatedBooking.totalPrice = updatedBooking.pricePerDay * totalDays;
+  }
+
+  all[idx] = updatedBooking;
+  saveBookings(all);
+  return updatedBooking;
+};
+
 export const getBookedDatesForVehicle = (vehicleId: string): Date[] => {
   const bookings = getBookings().filter(
     (b) => b.vehicleId === vehicleId && b.status !== "cancelled"
