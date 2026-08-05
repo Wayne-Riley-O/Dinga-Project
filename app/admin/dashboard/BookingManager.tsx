@@ -2,10 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import { Edit, Save, XCircle } from "lucide-react";
+import { getBookings, updateBooking } from "@/lib/booking-store";
 import type { Booking } from "@/types";
 
+const notifyAdminRefresh = () => {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("dinga-data-changed"));
+};
+
 export default function BookingManager({ initial }: { initial: Booking[] }) {
-  const [bookings, setBookings] = useState<Booking[]>(initial);
+  const [bookings, setBookings] = useState<Booking[]>(() => initial);
 
   useEffect(() => {
     setBookings(initial);
@@ -22,8 +28,30 @@ export default function BookingManager({ initial }: { initial: Booking[] }) {
     setDraft({});
   };
   const saveEdit = async (id: string) => {
-    // Optional: persist to API here
-    setBookings((prev) => prev.map((b) => (b.id === id ? ({ ...b, ...draft } as Booking) : b)));
+    const currentBooking = bookings.find((booking) => booking.id === id);
+    if (!currentBooking) return;
+
+    const updates: Partial<Booking> = {};
+
+    if (draft.pickupDate !== undefined) {
+      updates.pickupDate = String(draft.pickupDate);
+    }
+
+    if (draft.returnDate !== undefined) {
+      updates.returnDate = String(draft.returnDate);
+    }
+
+    if (draft.status !== undefined) {
+      updates.status = draft.status as Booking["status"];
+    }
+
+    const updatedBooking = updateBooking(id, updates);
+
+    if (updatedBooking) {
+      setBookings(getBookings());
+      notifyAdminRefresh();
+    }
+
     setEditingId(null);
     setDraft({});
   };
