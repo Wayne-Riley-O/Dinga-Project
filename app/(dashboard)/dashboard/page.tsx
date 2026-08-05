@@ -13,9 +13,9 @@ const bookingTrendData = [
 ];
 
 function BookingTrendChart() {
-  const width = 700;
-  const height = 260;
-  const padding = 28;
+  const width = 640;
+  const height = 220;
+  const padding = 24;
   const chartWidth = width - padding * 2;
   const chartHeight = height - padding * 2;
   const maxValue = Math.max(...bookingTrendData.map((i) => i.bookings), 1);
@@ -56,8 +56,8 @@ function BookingTrendChart() {
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-gray-50 pt-8 pb-16">
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-16">
+    <div className="min-h-screen bg-gray-50 pt-6 pb-12">
+      <div className="mx-auto max-w-[1220px] px-4 sm:px-10">
         <div className="mb-6">
           <h1 className="text-3xl font-extrabold text-black-100">Welcome back, Wayne 👋</h1>
           <p className="mt-1 text-grey">What would you like to do today?</p>
@@ -65,13 +65,13 @@ export default function DashboardPage() {
 
         <CustomerDashboardStats />
 
-        <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm mb-8">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm mb-8">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold text-black-100">Your Booking History</h2>
+              <h2 className="text-lg font-extrabold text-black-100">Your Booking History</h2>
               <p className="text-sm text-grey mt-1">Monthly bookings and spending trends</p>
             </div>
-            <TrendingUp className="h-6 w-6 text-primary-blue" />
+            <TrendingUp className="h-5 w-5 text-primary-blue" />
           </div>
 
           <BookingTrendChart />
