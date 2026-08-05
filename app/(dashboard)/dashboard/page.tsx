@@ -74,31 +74,6 @@ export default function DashboardPage() {
           <BookingTrendChart />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/dashboard/bookings" className="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md">
-            <div className="mb-3 text-4xl">📅</div>
-            <h3 className="font-extrabold text-black-100">My Bookings</h3>
-            <p className="mt-1 text-sm text-grey">View upcoming, active & past rentals</p>
-          </Link>
-
-          <Link href="/dashboard/profile" className="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md">
-            <div className="mb-3 text-4xl">👤</div>
-            <h3 className="font-extrabold text-black-100">Profile</h3>
-            <p className="mt-1 text-sm text-grey">Manage your account & preferences</p>
-          </Link>
-
-          <Link href="/cars" className="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md">
-            <div className="mb-3 text-4xl">🚗</div>
-            <h3 className="font-extrabold text-black-100">Browse Fleet</h3>
-            <p className="mt-1 text-sm text-grey">Discover and book new vehicles</p>
-          </Link>
-
-          <Link href="#" className="group rounded-3xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md">
-            <div className="mb-3 text-4xl">🔔</div>
-            <h3 className="font-extrabold text-black-100">Notifications</h3>
-            <p className="mt-1 text-sm text-grey">Booking updates & special offers</p>
-          </Link>
-        </div>
       </div>
     </div>
   );
