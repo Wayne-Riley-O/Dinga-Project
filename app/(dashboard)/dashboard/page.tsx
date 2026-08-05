@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TrendingUp } from "lucide-react";
+import CustomerDashboardStats from "@/components/dashboard/CustomerDashboardStats";
 
 const bookingTrendData = [
   { month: "Jan", bookings: 4, revenue: 180000 },
@@ -61,6 +62,8 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-extrabold text-black-100">Welcome back, Wayne 👋</h1>
           <p className="mt-1 text-grey">What would you like to do today?</p>
         </div>
+
+        <CustomerDashboardStats />
 
         <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm mb-8">
           <div className="mb-4 flex items-center justify-between">
