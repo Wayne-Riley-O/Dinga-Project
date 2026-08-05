@@ -33,10 +33,18 @@ export default function BookingsPage() {
   }, [user]);
 
   const now = new Date();
+  const normalizeStatus = (status: string) => status?.trim().toLowerCase() ?? "";
+  const parseBookingDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return Number.isNaN(date.getTime()) ? null : date;
+  };
+
   const filtered = bookings.filter((b) => {
-    if (tab === "upcoming") return ["confirmed", "pending", "active"].includes(b.status) && new Date(b.returnDate) >= now;
-    if (tab === "completed") return b.status === "completed" || (b.status !== "cancelled" && new Date(b.returnDate) < now);
-    if (tab === "cancelled") return b.status === "cancelled";
+    const status = normalizeStatus(b.status);
+    const returnDate = parseBookingDate(b.returnDate);
+    if (tab === "upcoming") return ["confirmed", "pending", "active"].includes(status) && returnDate !== null && returnDate >= now;
+    if (tab === "completed") return status === "completed" || (status !== "cancelled" && returnDate !== null && returnDate < now);
+    if (tab === "cancelled") return status === "cancelled";
     return true;
   });
 

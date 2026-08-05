@@ -14,9 +14,25 @@ type AdminDashboardContentProps = {
   displayName: string;
 };
 
+const normalizeStatus = (status: string) => status?.trim().toLowerCase() ?? "";
+
+const parseBookingDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const isCompletedBooking = (booking: Booking, now = new Date()) => {
+  const status = normalizeStatus(booking.status);
+  if (status === "completed") return true;
+  if (status === "cancelled") return false;
+
+  const returnDate = parseBookingDate(booking.returnDate);
+  return returnDate ? returnDate < now : false;
+};
+
 export default function AdminDashboardContent({ primaryEmail, displayName }: AdminDashboardContentProps) {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
+  const [bookings, setBookings] = useState<Booking[]>(() => getBookings());
+  const [reviews, setReviews] = useState<Review[]>(() => getReviews());
 
   useEffect(() => {
     const loadData = () => {
@@ -45,8 +61,13 @@ export default function AdminDashboardContent({ primaryEmail, displayName }: Adm
     });
   }, [bookings]);
 
-  const activeBookings = enrichedBookings.filter((booking) => booking.status === "active" || booking.status === "confirmed");
-  const completedBookings = enrichedBookings.filter((booking) => booking.status === "completed" || booking.status === "cancelled");
+  const now = new Date();
+  const activeBookings = enrichedBookings.filter((booking) => {
+    const status = normalizeStatus(booking.status);
+    const returnDate = parseBookingDate(booking.returnDate);
+    return ["active", "confirmed"].includes(status) && returnDate !== null && returnDate >= now;
+  });
+  const completedBookings = enrichedBookings.filter((booking) => isCompletedBooking(booking, now));
   const totalRevenue = enrichedBookings.reduce((sum, booking) => sum + booking.totalPrice, 0);
   const availableVehicles = vehicles.filter((vehicle) => vehicle.isAvailable).length;
   const fleetSize = vehicles.length;

@@ -7,10 +7,20 @@ import { vehicles } from "@/data/vehicles";
 import { getUserBookings } from "@/lib/booking-store";
 import type { Booking } from "@/types";
 
+const normalizeStatus = (status: string) => status?.trim().toLowerCase() ?? "";
+
+const parseBookingDate = (dateString: string) => {
+  const date = new Date(dateString);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 const isCompletedBooking = (booking: Booking, now = new Date()) => {
-  if (booking.status === "completed") return true;
-  if (booking.status === "cancelled") return false;
-  return new Date(booking.returnDate) < now;
+  const status = normalizeStatus(booking.status);
+  if (status === "completed") return true;
+  if (status === "cancelled") return false;
+
+  const returnDate = parseBookingDate(booking.returnDate);
+  return returnDate ? returnDate < now : false;
 };
 
 export default function CustomerDashboardStats() {
@@ -24,9 +34,11 @@ export default function CustomerDashboardStats() {
   }, [user]);
 
   const now = new Date();
-  const activeBookings = bookings.filter(
-    (booking) => ["active", "confirmed"].includes(booking.status) && new Date(booking.returnDate) >= now
-  );
+  const activeBookings = bookings.filter((booking) => {
+    const status = normalizeStatus(booking.status);
+    const returnDate = parseBookingDate(booking.returnDate);
+    return ["active", "confirmed"].includes(status) && returnDate !== null && returnDate >= now;
+  });
   const completedBookings = bookings.filter((booking) => isCompletedBooking(booking, now));
 
   const newFleetCount = useMemo(() => {
